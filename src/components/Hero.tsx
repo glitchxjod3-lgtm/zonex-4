@@ -53,9 +53,9 @@ export function Hero() {
 
   return (
     <section id="hero" ref={ref} className="relative min-h-screen flex items-center justify-center pt-32 pb-20 overflow-hidden">
-      {/* AI Robot mascot - centered behind hero text */}
-      <div className="absolute inset-0 z-0 flex items-center justify-center pointer-events-none">
-        <div className="relative w-[min(85vw,460px)] h-[min(85vw,460px)] sm:w-[min(70vw,520px)] sm:h-[min(70vw,520px)] lg:w-[560px] lg:h-[560px] opacity-40 lg:opacity-45">
+      {/* AI Robot mascot - large, positioned center-right behind hero text */}
+      <div className="absolute inset-0 z-0 flex items-center justify-end pointer-events-none">
+        <div className="relative w-[min(90vw,600px)] h-[min(90vw,600px)] sm:w-[min(75vw,680px)] sm:h-[min(75vw,680px)] lg:w-[min(55vw,760px)] lg:h-[min(55vw,760px)] opacity-90 lg:opacity-100">
           <AIRobot />
         </div>
       </div>
