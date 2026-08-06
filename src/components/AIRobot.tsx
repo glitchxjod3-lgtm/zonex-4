@@ -70,7 +70,7 @@ export function AIRobot() {
           willChange: 'transform',
         }}
       >
-        {/* Robot image */}
+        {/* Robot image — full width, edge-to-edge, never cropped */}
         <img
           src={ROBOT_IMG}
           alt="ZoneX AI Robot Mascot"

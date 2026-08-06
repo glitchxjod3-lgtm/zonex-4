@@ -53,11 +53,9 @@ export function Hero() {
 
   return (
     <section id="hero" ref={ref} className="relative min-h-screen flex items-center justify-center pt-32 pb-20 overflow-hidden">
-      {/* AI Robot mascot — prominent, center/right, fully visible (never cropped) */}
-      <div className="absolute inset-0 z-0 flex items-center justify-center lg:justify-end pointer-events-none">
-        <div className="relative w-[min(92vw,420px)] h-[min(70vh,420px)] sm:w-[min(60vw,560px)] sm:h-[min(72vh,560px)] lg:w-[min(46vw,720px)] lg:h-[min(82vh,780px)] lg:mr-[4%] opacity-90 lg:opacity-100">
-          <AIRobot />
-        </div>
+      {/* AI Robot mascot — full viewport width, edge-to-edge background visual */}
+      <div className="absolute inset-0 z-0 w-screen left-1/2 -translate-x-1/2 overflow-hidden pointer-events-none">
+        <AIRobot />
       </div>
       <motion.div style={{ y, opacity }} className="container-max px-4 sm:px-6 lg:px-8 text-center relative z-10">
         {/* Pill Badge */}
