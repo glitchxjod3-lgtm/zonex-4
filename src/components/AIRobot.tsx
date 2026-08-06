@@ -38,25 +38,64 @@ export function AIRobot() {
     let raf = 0;
     let lastTime = performance.now();
     let isTouching = false;
+    let contextLost = false;
+    let isVisible = true;
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (contextLost) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const rect = canvas.getBoundingClientRect();
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
     window.addEventListener('resize', resize);
 
+    const handleContextLost = (e: Event) => {
+      e.preventDefault();
+      contextLost = true;
+      cancelAnimationFrame(raf);
+    };
+    const handleContextRestored = () => {
+      contextLost = false;
+      lastTime = performance.now();
+      resize();
+      raf = requestAnimationFrame(draw);
+    };
+    canvas.addEventListener('webglcontextlost', handleContextLost);
+    canvas.addEventListener('webglcontextrestored', handleContextRestored);
+
+    const visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0]?.isIntersecting ?? true;
+        if (!isVisible) {
+          cancelAnimationFrame(raf);
+        } else if (!contextLost) {
+          lastTime = performance.now();
+          raf = requestAnimationFrame(draw);
+        }
+      },
+      { threshold: 0 }
+    );
+    visibilityObserver.observe(canvas);
+
+    let mouseRaf = 0;
+    let pendingMouse = { x: 0, y: 0 };
     const handleMouseMove = (e: MouseEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const dx = (e.clientX - cx) / (window.innerWidth / 2);
-      const dy = (e.clientY - cy) / (window.innerHeight / 2);
-      mouseRef.current.x = Math.max(-1.5, Math.min(1.5, dx));
-      mouseRef.current.y = Math.max(-1.5, Math.min(1.5, dy));
+      pendingMouse.x = e.clientX;
+      pendingMouse.y = e.clientY;
+      if (mouseRaf) return;
+      mouseRaf = requestAnimationFrame(() => {
+        mouseRaf = 0;
+        const rect = canvas.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = (pendingMouse.x - cx) / (window.innerWidth / 2);
+        const dy = (pendingMouse.y - cy) / (window.innerHeight / 2);
+        mouseRef.current.x = Math.max(-1.5, Math.min(1.5, dx));
+        mouseRef.current.y = Math.max(-1.5, Math.min(1.5, dy));
+      });
     };
 
     const handleTouchMove = (e: TouchEvent) => {
@@ -128,6 +167,7 @@ export function AIRobot() {
     };
 
     const draw = (now: number) => {
+      if (contextLost || !isVisible) return;
       const dt = Math.min(now - lastTime, 50);
       lastTime = now;
       const s = stateRef.current;
@@ -194,7 +234,7 @@ export function AIRobot() {
       ctx.fill();
 
       // ---- Floating data particles ----
-      for (let i = 0; i < 8; i++) {
+      for (let i = 0; i < 5; i++) {
         const ang = s.floatPhase * 0.4 + (i / 8) * Math.PI * 2;
         const pr = size * 1.6 + Math.sin(s.floatPhase * 2 + i) * 20;
         const px = cx + Math.cos(ang) * pr * (1 + rotY * 0.08);
@@ -454,7 +494,7 @@ export function AIRobot() {
         ctx.stroke();
 
         // Ear concentric circles (speaker/grille)
-        for (let i = 0; i < 3; i++) {
+        for (let i = 0; i < 2; i++) {
           ctx.strokeStyle = `rgba(34, 211, 238, ${0.15 + i * 0.05})`;
           ctx.lineWidth = 0.8;
           ctx.beginPath();
@@ -525,10 +565,14 @@ export function AIRobot() {
 
     return () => {
       cancelAnimationFrame(raf);
+      if (mouseRaf) cancelAnimationFrame(mouseRaf);
       window.removeEventListener('resize', resize);
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('touchmove', handleTouchMove);
       window.removeEventListener('touchend', handleTouchEnd);
+      canvas.removeEventListener('webglcontextlost', handleContextLost);
+      canvas.removeEventListener('webglcontextrestored', handleContextRestored);
+      visibilityObserver.disconnect();
     };
   }, []);
 
@@ -540,6 +584,3 @@ export function AIRobot() {
     />
   );
 }
-
-
-export { AIRobot }
